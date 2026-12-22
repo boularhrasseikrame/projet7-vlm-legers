@@ -1,0 +1,5 @@
+# Juges contrastifs : score = cosinus(image, texte)
+models: [clip, beit3]
+split: test                       # les 1 000 images de test officielles
+batch_images: 8
+baseline_train_images: 6000       # pour la baseline « plus proche voisin »

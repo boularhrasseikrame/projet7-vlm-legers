@@ -1,0 +1,8 @@
+# Réglages communs à toutes les expériences
+seed: 0
+images_dir: data/raw/Flicker8k_Dataset
+text_dir: data/raw/text
+models_dir: models
+cache_dir: results/raw            # sorties brutes, non versionnées si lourdes
+precisions: [fp32, int8, int4]
+compute: auto                      # BF16/FP16 si disponible ; "fp32" pour un calcul exact

@@ -1,0 +1,4 @@
+# Balayage : nombre de bits x finesse des échelles (sur CLIP, 1 000 images)
+model: clip
+bits: [8, 6, 4, 3, 2]
+granularities: {par tenseur: 0, par ligne: null, par groupe de 64: 64}

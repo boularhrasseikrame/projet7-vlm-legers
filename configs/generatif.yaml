@@ -1,0 +1,6 @@
+# BEiT-3 génératif : légendes et score = log P(légende | image) / nombre de jetons
+model: beit3-legende
+n_images: 500                     # premières images de test après mélange (graine commune)
+beams: 3
+max_len: 30
+length_penalty: 0.6
