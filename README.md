@@ -71,7 +71,7 @@ Environ deux heures sur 2 cœurs CPU. Les scripts 01 et 02 reprennent après une
 | `results/` | Tableaux, figures, exemples |
 | `demo/` | Application Gradio et vidéo sous-titrée de 77 s |
 | `report/` | Rapport de 8 pages (PDF et LaTeX), diapositives et texte de la soutenance |
-| `docs/` | Licences, fiche du modèle, éthique, plan de travail |
+| `docs/` | Licences, fiche du modèle, éthique, plan de travail, analyse de 20 erreurs, notes de lecture |
 
 ## Matériel
 
