@@ -1,244 +1,333 @@
-% Compiler depuis la racine du dépôt : xelatex -output-directory=report report/rapport.tex (deux fois)
+% Compiler depuis la racine du dépôt : xelatex -output-directory=report report/rapport.tex (trois fois)
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.2cm]{geometry}
+\usepackage[top=2.4cm,bottom=2.2cm,left=2.3cm,right=2.3cm,headheight=15pt]{geometry}
 \usepackage{fontspec}
-\usepackage[french]{babel}
-\usepackage{graphicx,booktabs,amsmath,caption,microtype,float}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[english,main=french]{babel}
+\usepackage{graphicx,booktabs,amsmath,caption,microtype,float,tabularx,enumitem,titlesec,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage[table]{xcolor}
-\usepackage[colorlinks,linkcolor=bleu,urlcolor=bleu,citecolor=bleu]{hyperref}
-\definecolor{bleu}{HTML}{1757AC}
+\definecolor{nuit}{HTML}{14213D}\definecolor{bleu}{HTML}{1757AC}\definecolor{gris}{HTML}{5B6679}
+\usepackage[colorlinks,linkcolor=nuit,urlcolor=bleu,citecolor=bleu]{hyperref}
+\hypersetup{pdftitle={Un petit modèle vision-langage peut-il juger une image comme un humain ?},pdfauthor={Ikrame Boularhrasse, Kenza El Baz, Adnane Halimi}}
 \graphicspath{{results/figures/}{../results/figures/}}
-\captionsetup{font=small,labelfont=bf}
+\captionsetup{font={small,sf},labelfont={bf,color=bleu},skip=5pt}
+\frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
+\setlist{nosep,leftmargin=*,topsep=2pt}
 \setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
-\frenchsetup{StandardLists=true}
+\setlength{\textfloatsep}{9pt}\setlength{\intextsep}{8pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{nuit}}{\color{bleu}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{nuit}}{\color{bleu}\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{gris}Projet 7 · VLMs légers}
+\fancyhead[R]{\sffamily\footnotesize\color{gris}Décembre 2026}
+\fancyfoot[C]{\sffamily\footnotesize\color{gris}\thepage}
+\renewcommand{\headrule}{{\color{gris!40}\hrule height .4pt}}
+\addto\captionsfrench{\def\tablename{Tableau}}
+\newcommand{\titrepage}[1]{{\sffamily\bfseries\Large\color{nuit}#1\par}\vspace{6pt}}
 \begin{document}
 
-\begin{center}
-{\LARGE\bfseries Un petit modèle vision-langage peut-il juger\\[3pt] une image comme un humain ?}\\[8pt]
-{\large Projet 7 : VLMs légers pour légender ou juger des images}\\[6pt]
-Ikrame Boularhrasse, Kenza El Baz, Adnane Halimi\\[2pt]
-Encadrant : Mohammed El Hassouni \quad · \quad Décembre 2026
-\end{center}
+%% ------------------------------------------------------------------ page de garde
+\begin{titlepage}
+\newgeometry{margin=2.6cm}\sffamily
+{\color{gris}\large Projet étudiant · Intelligence artificielle générative visuelle\par}
+\vspace{5pt}{\color{bleu}\rule{\linewidth}{2pt}\par}
+\vspace{3.6cm}
+{\color{bleu}\Large\bfseries Projet 7\par}\vspace{12pt}
+{\raggedright\hyphenpenalty=10000\color{nuit}\fontsize{26}{33}\selectfont\bfseries Un petit modèle vision-langage\\ \mbox{peut-il} juger une image\\ comme un humain ?\par}
+\vspace{16pt}
+{\raggedright\hyphenpenalty=10000\color{gris}\Large VLMs légers pour légender ou juger des images :\\ accord avec des experts et effet de la quantification\par}
+\vfill
+\begin{minipage}[t]{.55\linewidth}{\color{gris}Réalisé par\par}\vspace{5pt}{\large\bfseries Ikrame Boularhrasse\\[3pt]Kenza El Baz\\[3pt]Adnane Halimi\par}\end{minipage}\hfill
+\begin{minipage}[t]{.42\linewidth}\raggedleft{\color{gris}Encadré par\par}\vspace{5pt}{\large\bfseries Mohammed El Hassouni\par}\end{minipage}\par
+\vspace{1.6cm}{\color{bleu}\rule{\linewidth}{.8pt}\par}\vspace{5pt}
+{\color{gris}Décembre 2026\hfill \href{https://github.com/boularhrasseikrame/projet7-vlm-legers}{\color{bleu}github.com/boularhrasseikrame/projet7-vlm-legers}\par}
+\end{titlepage}
+\restoregeometry
 
-\begin{quote}\small
-\textbf{Résumé.} Nous comparons deux petits modèles vision-langage, CLIP ViT-B/32 et BEiT-3 Base, à des notes humaines sur 5\,664 paires image-légende de Flickr8k. BEiT-3 s'accorde mieux avec les experts (corrélation de Spearman 0,749) que CLIP (0,716) et que CIDEr (0,606), qui dispose pourtant de cinq légendes de référence. Un expert s'accorde à 0,803 avec ses deux collègues. Passer les poids en 8 bits ne change pas ces résultats. En 4 bits, la mémoire est divisée par 6 à 7 et la corrélation ne baisse que de 0,007 à 0,009, mais 69\,\% des légendes générées changent. Enfin, la probabilité qu'un modèle donne à une légende est un mauvais score absolu (0,511), alors qu'elle repère le mieux les erreurs d'un seul mot (97\,\%).
-\end{quote}
+%% ------------------------------------------------------------------ résumés
+\pagenumbering{roman}\setcounter{page}{2}
+\titrepage{Résumé}
+Les modèles vision-langage (VLM) comprennent à la fois une image et un texte, et pourraient remplacer des annotateurs humains pour évaluer des légendes. Ce travail mesure si de petits VLMs jugent comme des experts, et ce qu'ils perdent lorsque leurs poids sont compressés. CLIP ViT-B/32 et BEiT-3 Base sont comparés à 5\,664 paires image-légende de Flickr8k notées par trois experts, avec des poids en 32, 8 et 4 bits. BEiT-3 obtient une corrélation de Spearman de 0,749 avec les experts, devant CLIP (0,716) et CIDEr (0,606), qui dispose pourtant de cinq légendes de référence ; un expert s'accorde à 0,803 avec ses deux collègues. Le passage en 8 bits ne change pas ces résultats. En 4 bits, la mémoire est divisée par 6 à 7 pour une perte inférieure à 0,01, mais 69\,\% des légendes générées changent. Enfin, la probabilité qu'un modèle attribue à une légende est un mauvais score brut (0,511), alors qu'elle repère le mieux les erreurs d'un seul mot (97\,\%). Ces conclusions portent sur des photographies décrites en anglais ; une réanalyse de données publiées suggère qu'elles ne s'étendent pas telles quelles aux images générées.
 
-\section{Question et démarche}
+\textbf{Mots-clés :} modèle vision-langage, évaluation de légendes, jugement humain, quantification, CLIP, BEiT-3, Flickr8k.
 
-Évaluer une légende ou une image générée demande normalement des humains, ce qui coûte cher. Un modèle vision-langage (VLM) comprend à la fois l'image et le texte ; il pourrait donc servir de juge automatique. Encore faut-il vérifier qu'il juge comme nous, et qu'il tient sur un matériel modeste. Nous avons choisi l'\textbf{option B} du sujet, comparer le jugement du VLM avec celui d'humains, et posé trois questions :
+\vspace{16pt}
+\begin{otherlanguage}{english}
+\titrepage{Abstract}
+Vision-language models (VLMs) process images and text jointly and could replace human annotators when assessing captions. This work measures whether small VLMs judge like experts, and what they lose when their weights are compressed. CLIP ViT-B/32 and BEiT-3 Base are compared with expert ratings on 5,664 image-caption pairs from Flickr8k, using 32-, 8- and 4-bit weights. BEiT-3 reaches a Spearman correlation of 0.749 with the experts, ahead of CLIP (0.716) and of CIDEr (0.606), even though CIDEr relies on five reference captions; one expert agrees with the other two at 0.803. Moving to 8 bits leaves these results unchanged. At 4 bits, memory shrinks by a factor of 6 to 7 for a loss below 0.01, yet 69\% of the generated captions change. Finally, the probability a model assigns to a caption is a poor raw score (0.511), although it is the best at detecting single-word errors (97\%). These findings hold for photographs described in English; a reanalysis of published data suggests that they do not transfer directly to generated images.
 
+\textbf{Keywords:} vision-language model, caption evaluation, human judgment, quantization, CLIP, BEiT-3, Flickr8k.
+\end{otherlanguage}
+
+\clearpage
+\renewcommand{\contentsname}{Sommaire}
+{\hypersetup{linkcolor=nuit}\tableofcontents}
+\vspace{12pt}
+\titrepage{Liste des abréviations}
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}
+VLM & \textit{Vision-Language Model}, modèle vision-langage\\
+CLIP & \textit{Contrastive Language-Image Pre-training}, modèle qui rapproche images et textes\\
+BLEU, ROUGE, CIDEr & Métriques qui comparent les mots d'une légende à des références humaines\\
+FP32, BF16 & Nombres décimaux sur 32 et 16 bits\\
+IC & Intervalle de confiance\\
+CPU, GPU & Processeur, processeur graphique\\
+\end{tabularx}}
+\clearpage
+\pagenumbering{arabic}
+
+%% ------------------------------------------------------------------ corps
+\section{Introduction}
+Évaluer une légende ou une image générée demande normalement des humains, ce qui est lent et coûteux. Un modèle vision-langage pourrait servir de juge automatique. Encore faut-il vérifier qu'il juge comme nous, et qu'il fonctionne sur un matériel modeste : le sujet impose de rester sous 12 Go de mémoire.
+
+Ce projet suit l'\textbf{option B} de l'énoncé, comparer le jugement d'un VLM à celui d'humains. Il pose trois questions :
 \begin{enumerate}
-\item Un petit VLM s'accorde-t-il avec des experts, et mieux que les métriques classiques ?
-\item Que perd-on en stockant ses poids en 8 bits ou en 4 bits ?
-\item Quelles erreurs le juge laisse-t-il passer ?
+\item \textbf{Accord.} Un petit VLM s'accorde-t-il avec des experts, et mieux que les métriques classiques ?
+\item \textbf{Compression.} Que perd-on en stockant ses poids en 8 bits ou en 4 bits ?
+\item \textbf{Erreurs.} Quelles fautes le juge laisse-t-il passer ?
 \end{enumerate}
+Aucun modèle n'est entraîné : tout repose sur l'inférence. La section 2 situe le travail, les sections 3 à 5 décrivent les données, les outils et la méthode, la section 6 présente les résultats, et les sections 7 et 8 en discutent la portée.
 
-Le même modèle BEiT-3 produit aussi des légendes, ce qui permet de mesurer l'effet de la quantification sur un texte généré, et pas seulement sur un score. Aucun modèle n'est entraîné : tout le projet repose sur l'inférence, comme le conseille l'énoncé.
+\section{État de l'art}
+\textbf{Métriques à références.} BLEU \cite{papineni2002} et CIDEr \cite{vedantam2015} comptent les mots communs entre une légende et des légendes humaines. Elles ne regardent jamais l'image et pénalisent une phrase juste mais formulée autrement.
+
+\textbf{Métriques sans référence.} CLIP \cite{radford2021} apprend à rapprocher une image et le texte qui la décrit. CLIPScore \cite{hessel2021} utilise ce rapprochement comme note, sans légende de référence. BEiT-3 \cite{wang2023} traite l'image et le texte dans un même transformeur. Pour les images générées, TIFA \cite{hu2023} pose au modèle des questions tirées de la consigne de génération.
+
+\textbf{Quantification.} Stocker les poids sur 8 bits, comme LLM.int8() \cite{dettmers2022}, réduit fortement la mémoire des grands modèles de langage. L'effet sur un \textit{jugement} image-texte, comparé à celui d'humains, est l'objet de ce travail.
 
 \section{Données}
+\textbf{Flickr8k} \cite{hodosh2013} contient environ 8\,000 photos décrites chacune par cinq personnes. L'évaluation porte sur les 1\,000 images de test. Trois experts ont noté de 1 (ne décrit pas du tout l'image) à 4 (décrit l'image) des légendes associées à ces images. Les 158 paires où la légende avait été écrite pour l'image sont retirées, car elles figurent dans les références de BLEU et CIDEr. Il reste \textbf{5\,664 paires}.
 
-\textbf{Flickr8k} \cite{hodosh2013} contient environ 8\,000 photos décrites chacune par cinq personnes. Nous évaluons sur les 1\,000 images de test. Le jeu fournit surtout des \textbf{notes humaines} : trois experts ont noté de 1 (ne décrit pas du tout l'image) à 4 (décrit l'image) des légendes associées à ces 1\,000 images. Nous retirons les 158 paires où la légende avait été écrite pour l'image, car elles figurent dans les références de BLEU et CIDEr. Il reste 5\,664 paires. Un second ensemble de 47\,109 votes oui/non, recueillis en ligne, sert de contrôle.
+\textbf{Légendes piégées.} 1\,863 paires sont construites en changeant un seul mot d'une légende juste : le sujet (859), la couleur (700) ou le nombre (304). Le juge réussit s'il préfère la légende d'origine ; le hasard donne 50\,\%.
 
-\textbf{Légendes piégées.} Une corrélation globale peut cacher des erreurs fines. Nous avons donc fabriqué 1\,863 paires où un seul mot change dans une légende juste : le sujet (\textit{dog} devient \textit{cat}), la couleur ou le nombre. Le juge réussit s'il donne un meilleur score à la légende d'origine ; le hasard donne 50\,\%.
+\textbf{Images générées.} TIFA v1.0 fournit les notes humaines de 800 images issues de cinq générateurs, ainsi que les scores publiés de plusieurs métriques. Seuls ces scores sont réanalysés ici.
 
-\textbf{Images générées.} Pour savoir si les conclusions s'étendent aux images produites par une IA, nous réanalysons les notes humaines et les scores publiés avec TIFA v1.0 \cite{hu2023} : 800 images issues de cinq générateurs. Nous n'avons pas fait passer nos propres juges sur ces images (section~\ref{sec:limites}).
-
-\section{Méthode}
-
-\subsection{Deux petits VLMs, trois façons de juger}
-
-\begin{table}[H]\centering\small
-\begin{tabular}{llrl}
+\section{Technologies et architecture}
+Le projet est écrit en Python et s'appuie sur des bibliothèques libres (tableau~\ref{tab:techno}). L'architecture sépare le calcul des scores, coûteux, de leur analyse, rapide (figure~\ref{fig:archi}).
+\begin{table}[H]\centering\small\sffamily
+\begin{tabularx}{\linewidth}{@{}llX@{}}
 \toprule
-Juge & Principe & Poids FP32 & Entrée image \\
+\textbf{Domaine} & \textbf{Outils} & \textbf{Rôle dans le projet}\\
 \midrule
-CLIP ViT-B/32 \cite{radford2021,cherti2023} & Deux encodeurs séparés, cosinus image-texte & 605 Mo & 224 × 224 \\
-BEiT-3 cosinus \cite{wang2023} & Un transformeur partagé, cosinus image-texte & 890 Mo & 384 × 384 \\
-BEiT-3 génératif & Log-probabilité moyenne par jeton de la légende & 1\,083 Mo & 480 × 480 \\
+Langage & Python 3.13, Jupyter & Code, expériences et carnets d'analyse\\
+Modèles & PyTorch 2.16, OpenCLIP 2.32 & Exécution des modèles et quantification\\
+Texte & SentencePiece 0.2 & Découpage des phrases en jetons pour BEiT-3\\
+Évaluation & SciPy, scikit-learn, pycocoevalcap & Corrélations, calibration, BLEU, ROUGE-L et CIDEr\\
+Analyse & pandas 3.0, Matplotlib 3.11 & Tableaux et figures\\
+Interface & Gradio 6.34 & Application de démonstration\\
+Qualité & pytest, Git, GitHub & Tests automatiques et gestion de versions\\
 \bottomrule
-\end{tabular}
-\caption{Les juges comparés. CLIP est entraîné sur LAION-400M. Les deux têtes de BEiT-3 sont affinées sur COCO par ses auteurs.}
+\end{tabularx}
+\caption{Technologies utilisées. Les mesures ont été faites sur un processeur à deux cœurs, sans GPU.}
+\label{tab:techno}
 \end{table}
 
-Les deux premiers juges calculent un \textbf{cosinus} entre un vecteur image et un vecteur texte. Le troisième demande au modèle de légende : \og quelle probabilité donnerais-tu à ce texte, en voyant cette image ? \fg{}. Nous avons réécrit l'inférence de BEiT-3 en un seul fichier PyTorch. L'image n'est encodée qu'une fois, puis partagée entre tous les textes à noter et entre les trois faisceaux de la génération.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[b/.style={draw=nuit,thick,rounded corners=2pt,minimum height=1.25cm,text width=2.15cm,align=center,font=\sffamily\footnotesize},>={Stealth[length=5pt]},x=2.78cm]
+\node[b] (a) at (0,0) {\textbf{Données}\\Flickr8k, notes};
+\node[b] (q) at (1,0) {\textbf{Poids}\\32, 8, 4 bits};
+\node[b,fill=nuit,text=white] (m) at (2,0) {\textbf{Modèles}\\CLIP, BEiT-3};
+\node[b] (s) at (3,0) {\textbf{Scores}\\enregistrés};
+\node[b] (e) at (4,0) {\textbf{Évaluation}\\et figures};
+\node[b] (d) at (5,0) {\textbf{Application}\\légende, note};
+\foreach \u/\v in {a/q,q/m,m/s,s/e,e/d} \draw[->,thick,nuit] (\u)--(\v);
+\end{tikzpicture}
+\caption{Chaîne de traitement. Les scores bruts sont calculés une fois ; toute l'évaluation se refait ensuite en quelques secondes. L'application reprend les modèles et la calibration.}
+\label{fig:archi}
+\end{figure}
 
-\subsection{Quantification écrite de zéro}
+\section{Méthode}
+\subsection{Deux modèles, trois façons de juger}
+\begin{table}[H]\centering\small\sffamily
+\begin{tabular}{@{}llrl@{}}
+\toprule
+\textbf{Juge} & \textbf{Principe} & \textbf{Poids FP32} & \textbf{Image}\\
+\midrule
+CLIP ViT-B/32 \cite{radford2021,cherti2023} & Deux encodeurs séparés, cosinus image-texte & 605 Mo & 224 × 224\\
+BEiT-3 cosinus \cite{wang2023} & Un transformeur partagé, cosinus image-texte & 890 Mo & 384 × 384\\
+BEiT-3 génératif & Log-probabilité moyenne par jeton de la légende & 1\,083 Mo & 480 × 480\\
+\bottomrule
+\end{tabular}
+\caption{Juges comparés. CLIP est entraîné sur LAION-400M ; les deux têtes de BEiT-3 sont affinées sur COCO par ses auteurs.}
+\end{table}
+Les deux premiers juges calculent un \textbf{cosinus} entre un vecteur image et un vecteur texte. Le troisième calcule la \textbf{probabilité} que le modèle donnerait à la légende en voyant l'image ; il sert aussi à générer des légendes (recherche par faisceaux, trois faisceaux).
 
-Un poids $w$ est remplacé par un entier $q$ sur $b$ bits et une échelle $s$ partagée par un groupe de poids :
+\subsection{Quantification des poids}
+Chaque poids $w$ est remplacé par un entier $q$ sur $b$ bits et une échelle $s$ partagée par un groupe :
 \[ s = \frac{\max |w|}{2^{b-1}-1}, \qquad q = \mathrm{arrondi}(w/s), \qquad w \approx s\,q . \]
-L'erreur sur chaque poids est donc au plus $s/2$. En 8 bits, nous gardons une échelle par ligne de la matrice ; en 4 bits, une échelle par groupe de 64 poids, et deux valeurs tiennent dans un octet. Toutes les couches linéaires et la table des mots sont quantifiées, y compris l'attention de CLIP. La matrice est reconstruite au moment du calcul. Celui-ci se fait en BF16 pour les trois configurations, afin que seul le stockage des poids varie. Contrôle : pour CLIP, un calcul entièrement en FP32 donne la même corrélation avec les experts à 0,0003 près.
+Par exemple, en 4 bits, si le plus grand poids d'un groupe vaut 0,70, alors $s=0{,}10$ ; un poids de 0,33 est stocké $q=3$ et relu 0,30. L'erreur ne dépasse jamais $s/2$. L'échelle est commune à une ligne de la matrice en 8 bits, et à 64 poids en 4 bits. La quantification est écrite directement en PyTorch et couvre les couches linéaires et la table des mots. Le calcul se fait en BF16 dans les trois cas : seul le stockage des poids varie. Pour CLIP, un calcul entièrement en FP32 donne la même corrélation à 0,0003 près.
 
-\subsection{Mesures}
-
+\subsection{Protocole d'évaluation}
 \begin{itemize}
-\item \textbf{Corrélation de Spearman} entre le score du juge et la moyenne des trois experts. Elle compare des classements, donc peu importe l'échelle du score. Nous donnons aussi le tau-c de Kendall, usuel sur ce jeu.
+\item \textbf{Corrélation de Spearman} entre le score du juge et la moyenne des trois experts : elle compare deux classements, quelle que soit l'échelle du score.
 \item \textbf{Plafond humain} : corrélation de chaque expert avec la moyenne des deux autres.
-\item \textbf{Intervalles à 95\,\%} par bootstrap (1\,000 tirages). Nous rééchantillonnons les images et non les paires, car les paires d'une même image ne sont pas indépendantes.
-\item \textbf{Note calibrée de 1 à 4} : une fonction croissante apprise sur la moitié des images et testée sur l'autre moitié, puis comparée aux experts par le kappa pondéré.
-\item \textbf{Légendes} : BLEU, ROUGE-L et CIDEr par rapport aux cinq références.
+\item \textbf{Intervalles à 95\,\%} : 1\,000 tirages (\textit{bootstrap}) sur les images, et non sur les paires, car les paires d'une même image sont dépendantes.
+\item \textbf{Note calibrée de 1 à 4} : fonction croissante apprise sur la moitié des images, testée sur l'autre, puis comparée aux experts par le kappa pondéré.
+\item \textbf{Légendes générées} : BLEU, ROUGE-L et CIDEr par rapport aux cinq références humaines.
 \end{itemize}
 
 \section{Résultats}
-
 \subsection{Les VLMs dépassent les métriques classiques}
-
 \begin{figure}[H]\centering
-\includegraphics[width=.8\linewidth]{correlations.pdf}
-\caption{Accord avec les experts, poids en FP32. Le trait noir est l'intervalle à 95\,\%. Les métriques en gris utilisent cinq légendes de référence ; les VLMs n'utilisent que l'image.}
+\includegraphics[width=.72\linewidth]{correlations.pdf}
+\caption{Accord avec les experts, poids en FP32, avec l'intervalle à 95\,\%. En gris, les métriques qui utilisent cinq légendes de référence.}
 \label{fig:corr}
 \end{figure}
+BEiT-3 atteint 0,749 et CLIP 0,716, contre 0,606 pour CIDEr (figure~\ref{fig:corr}). Les intervalles des VLMs et de CIDEr ne se recouvrent pas. Additionner les scores normalisés des deux VLMs donne 0,760 : leurs erreurs sont en partie différentes. Ces valeurs concordent avec la littérature : avec les trois notes gardées séparées, le tau-c de Kendall est de 0,522 pour CLIP et 0,439 pour CIDEr, contre 0,512 et 0,439 publiés \cite{hessel2021}.
 
-BEiT-3 atteint 0,749 et CLIP 0,716, contre 0,606 pour CIDEr, la meilleure métrique classique (figure~\ref{fig:corr}). Les intervalles des VLMs et de CIDEr ne se recouvrent pas. Le résultat est d'autant plus net que les VLMs n'ont aucune référence. Additionner les scores normalisés des deux VLMs donne 0,760, soit un léger gain : leurs erreurs sont en partie différentes.
+Une fois calibrée, la note de BEiT-3 s'écarte en moyenne de 0,30 point de celle des experts. Son kappa avec un expert est de 0,69, contre 0,75 entre deux experts. Le juge reste prudent : une légende notée 4 reçoit typiquement 3 (annexe~\ref{ann:fig}).
 
-Nos chiffres sont cohérents avec la littérature. En gardant les trois notes séparées, comme le font les articles, nous obtenons un tau-c de 0,522 pour CLIP et de 0,439 pour CIDEr ; les valeurs publiées sont de 0,512 pour CLIPScore \cite{hessel2021}, avec les poids d'OpenAI, et de 0,439 pour CIDEr.
-
-Une fois calibrée, la note de BEiT-3 s'écarte en moyenne de 0,30 point de celle des experts. Son kappa pondéré avec un expert est de 0,69, contre 0,75 entre deux experts. Le juge reste toutefois prudent : une légende notée 4 par les experts reçoit typiquement 3 (figure~\ref{fig:cal}).
-
-\begin{figure}[H]\centering
-\includegraphics[width=.72\linewidth]{calibration.pdf}
-\caption{Note calibrée du VLM selon la note des experts. La diagonale correspond à un accord parfait. Les notes hautes sont sous-estimées, car elles sont rares dans les données.}
-\label{fig:cal}
-\end{figure}
-
-\subsection{8 bits gratuits, 4 bits presque gratuits}
-
-\begin{table}[H]\centering\small
-\begin{tabular}{llrrrr}
+\subsection{Le 8 bits est gratuit, le 4 bits presque}
+\begin{table}[H]\centering\small\sffamily
+\begin{tabular}{@{}llrrrr@{}}
 \toprule
-Juge & Poids & Mémoire & Spearman & Écart avec FP32 [IC 95\,\%] & Kappa \\
+\textbf{Juge} & \textbf{Poids} & \textbf{Mémoire} & \textbf{Spearman} & \textbf{Écart avec FP32 [IC 95\,\%]} & \textbf{Kappa}\\
 \midrule
-CLIP & FP32 & 605 Mo & 0,716 & & 0,641 \\
- & 8 bits & 162 Mo & 0,716 & 0,000 [−0,001 ; 0,000] & 0,639 \\
- & 4 bits & 96 Mo & 0,707 & −0,009 [−0,014 ; −0,004] & 0,628 \\
+CLIP & FP32 & 605 Mo & 0,716 & & 0,641\\
+ & 8 bits & 162 Mo & 0,716 & 0,000 [−0,001 ; 0,000] & 0,639\\
+ & 4 bits & 96 Mo & 0,707 & −0,009 [−0,014 ; −0,004] & 0,628\\
 \midrule
-BEiT-3 cosinus & FP32 & 890 Mo & 0,749 & & 0,694 \\
- & 8 bits & 230 Mo & 0,749 & 0,000 [0,000 ; 0,000] & 0,696 \\
- & 4 bits & 133 Mo & 0,742 & −0,007 [−0,010 ; −0,004] & 0,686 \\
+BEiT-3 cosinus & FP32 & 890 Mo & 0,749 & & 0,694\\
+ & 8 bits & 230 Mo & 0,749 & 0,000 [0,000 ; 0,000] & 0,696\\
+ & 4 bits & 133 Mo & 0,742 & −0,007 [−0,010 ; −0,004] & 0,686\\
 \bottomrule
 \end{tabular}
 \caption{Effet de la quantification sur les 5\,664 paires d'experts.}
 \label{tab:quant}
 \end{table}
-
-En 8 bits, la perte est nulle à la troisième décimale. En 4 bits, elle est petite mais réelle, puisque l'intervalle exclut zéro. La conclusion pratique est que \textbf{BEiT-3 en 4 bits (133 Mo) juge mieux que CLIP en FP32 (605 Mo)} : pour un budget de mémoire donné, mieux vaut un meilleur modèle compressé qu'un modèle plus simple en pleine précision.
+En 8 bits, la perte est nulle à la troisième décimale. En 4 bits, elle est petite mais réelle, puisque l'intervalle exclut zéro (tableau~\ref{tab:quant}). \textbf{BEiT-3 en 4 bits (133 Mo) juge mieux que CLIP en FP32 (605 Mo)} : à mémoire limitée, mieux vaut ici un meilleur modèle compressé.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.5\linewidth]{balayage_bits.pdf}
+\begin{minipage}[c]{.47\linewidth}\includegraphics[width=\linewidth]{balayage_bits.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{.49\linewidth}
+\textbf{La finesse des échelles compte autant que les bits.} Avec une seule échelle par matrice, CLIP s'effondre dès 4 bits (0,032). Avec une échelle pour 64 poids, il garde 0,707, pour 9 Mo de plus. Quelques grands poids fixent l'échelle ; les autres sont arrondis à zéro s'ils la partagent. À 2 bits, aucune variante ne survit.
+
+\textbf{Moins de mémoire ne veut pas dire plus vite.} Sur ce processeur, générer une légende passe de 1,5 s en FP32 à 3,3 s en 4 bits, car chaque matrice est reconstruite avant usage (annexe~\ref{ann:fig}).
+\end{minipage}
 \caption{Corrélation de CLIP avec les experts selon le nombre de bits et la finesse des échelles.}
 \label{fig:bits}
 \end{figure}
 
-\textbf{La façon de quantifier compte autant que le nombre de bits.} Avec une seule échelle par matrice, CLIP s'effondre dès 4 bits (0,032). Avec une échelle par groupe de 64 poids, il garde 0,707, pour 9 Mo de plus (figure~\ref{fig:bits}). L'explication est simple : quelques grands poids fixent l'échelle, et les autres sont arrondis à zéro s'ils la partagent. À 2 bits, aucune variante ne survit.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.84\linewidth]{memoire_temps.pdf}
-\caption{Mémoire et temps médian par image. Le temps additionne l'image et un texte (ou la génération d'une légende).}
-\label{fig:mem}
-\end{figure}
-
-\textbf{Moins de mémoire ne veut pas dire plus vite.} Sur notre CPU, générer une légende passe de 1,5 s en FP32 à 3,3 s en 4 bits (figure~\ref{fig:mem}), car chaque matrice est reconstruite avant usage, à chaque mot. Un gain de vitesse exigerait des noyaux qui calculent directement sur les entiers.
-
-\subsection{La quantification change les légendes plus que leur qualité}
-
-\begin{table}[H]\centering\small
-\begin{tabular}{lrrrrr}
+\subsection{Une qualité stable, des légendes différentes}
+\begin{table}[H]\centering\small\sffamily
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Méthode (500 images) & BLEU-1 & BLEU-4 & ROUGE-L & CIDEr & Identiques à FP32 \\
+\textbf{Méthode (500 images)} & \textbf{BLEU-1} & \textbf{BLEU-4} & \textbf{ROUGE-L} & \textbf{CIDEr} & \textbf{Identiques à FP32}\\
 \midrule
-Plus proche voisin (baseline) & 0,488 & 0,105 & 0,380 & 0,331 & \\
-BEiT-3 FP32 & 0,709 & 0,271 & 0,534 & 0,845 & 100 \% \\
-BEiT-3 8 bits & 0,713 & 0,275 & 0,535 & 0,859 & 79 \% \\
-BEiT-3 4 bits & 0,699 & 0,261 & 0,526 & 0,821 & 31 \% \\
+Plus proche voisin & 0,488 & 0,105 & 0,380 & 0,331 &\\
+BEiT-3 FP32 & 0,709 & 0,271 & 0,534 & 0,845 & 100 \%\\
+BEiT-3 8 bits & 0,713 & 0,275 & 0,535 & 0,859 & 79 \%\\
+BEiT-3 4 bits & 0,699 & 0,261 & 0,526 & 0,821 & 31 \%\\
 \bottomrule
 \end{tabular}
-\caption{Qualité des légendes générées. La baseline recopie la légende de l'image d'entraînement la plus proche selon CLIP.}
+\caption{Qualité des légendes générées. Le plus proche voisin recopie la légende de l'image d'entraînement la plus proche selon CLIP.}
 \label{tab:leg}
 \end{table}
-
-BEiT-3 décrit bien mieux les images que la baseline, sans avoir été affiné sur Flickr8k. Les métriques varient peu entre précisions, et le léger avantage des 8 bits sur FP32 n'a pas été testé statistiquement : nous ne l'interprétons pas. En revanche, seulement 31\,\% des légendes restent identiques en 4 bits. \textbf{Une moyenne stable ne garantit pas une réponse stable} pour une image donnée.
-
-\begin{figure}[H]\centering
-\includegraphics[width=.95\linewidth]{exemples_legendes.png}
-\caption{Deux images où les trois précisions s'accordent, puis deux où la version 4 bits diffère. À droite, la légende FP32 est maladroite et invente un second ballon.}
-\end{figure}
+BEiT-3 dépasse largement la méthode de référence. Les scores varient peu entre précisions, et le léger avantage des 8 bits n'a pas été testé statistiquement. En revanche, seulement 31\,\% des légendes restent identiques en 4 bits : \textbf{une moyenne stable ne garantit pas une réponse stable} pour une image donnée. Des exemples figurent en annexe~\ref{ann:fig}.
 
 \subsection{Le meilleur détecteur d'erreurs est le pire juge}
-
 \begin{figure}[H]\centering
-\includegraphics[width=.78\linewidth]{pieges.pdf}
+\includegraphics[width=.68\linewidth]{pieges.pdf}
 \caption{Part des paires où la bonne légende reçoit le meilleur score (917 paires des 500 images communes).}
 \label{fig:pieges}
 \end{figure}
+Le juge génératif repère le mieux les légendes piégées, avec 97\,\% de réussite (figure~\ref{fig:pieges}). Pourtant, sa corrélation avec les experts n'est que de 0,511, contre 0,729 pour le cosinus de BEiT-3 sur les mêmes images.
 
-Le juge génératif repère le mieux les légendes piégées, avec 97\,\% de réussite au total (figure~\ref{fig:pieges}). Pourtant, sa corrélation avec les experts n'est que de 0,511, contre 0,729 pour le cosinus de BEiT-3 sur les mêmes images. Ce paradoxe nous a intrigués.
+\textbf{Hypothèse.} La probabilité d'une phrase mélange deux informations : est-elle vraie pour l'image, et est-elle courante en anglais ? Entre deux phrases qui ne diffèrent que d'un mot, la seconde s'annule presque ; entre deux phrases quelconques, elle brouille le score.
 
-\textbf{Notre hypothèse.} La probabilité d'une phrase mélange deux choses : est-elle vraie pour l'image, et est-elle courante en anglais ? Entre deux phrases qui ne diffèrent que d'un mot, la seconde partie s'annule presque. Entre deux phrases quelconques, elle brouille le score.
-
-\textbf{Le test.} Nous notons chaque légende devant une image grise, sans information, puis retirons une fraction $a$ de ce score :
-\[ \text{score}(t) = \log P(t \mid \text{image}) - a \, \log P(t \mid \text{image grise}). \]
-
-\begin{table}[H]\centering\small
-\begin{tabular}{lrrrrr}
+\textbf{Test.} Chaque légende est aussi notée devant une image grise, sans information, et une fraction $a$ de ce score est retirée : $\log P(t \mid \text{image}) - a\,\log P(t \mid \text{image grise})$.
+\begin{table}[H]\centering\small\sffamily
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-$a$ & 0 & 0,25 & 0,5 & 0,75 & 1 \\
+$a$ & 0 & 0,25 & 0,5 & 0,75 & 1\\
 \midrule
-Spearman avec les experts & 0,511 & 0,574 & 0,641 & \textbf{0,691} & 0,686 \\
-Pièges réussis & \textbf{96,9 \%} & \textbf{96,9 \%} & 96,2 \% & 93,7 \% & 90,3 \% \\
+Spearman avec les experts & 0,511 & 0,574 & 0,641 & \textbf{0,691} & 0,686\\
+Légendes piégées réussies & \textbf{96,9 \%} & \textbf{96,9 \%} & 96,2 \% & 93,7 \% & 90,3 \%\\
 \bottomrule
 \end{tabular}
-\caption{Retirer ce que le modèle pense de la phrase seule corrige l'essentiel de l'écart.}
+\caption{Effet du retrait de ce que le modèle pense de la phrase seule.}
 \label{tab:prior}
 \end{table}
+La corrélation monte à 0,691 (tableau~\ref{tab:prior}), ce qui soutient l'hypothèse. La valeur $a=0{,}75$ est choisie sur les données de test : elle montre une tendance, pas un réglage validé. De plus, devant l'image grise, le modèle préfère déjà la bonne légende dans 81\,\% des cas : les pièges se devinent \textbf{en partie sans regarder l'image}, et le chiffre de 97\,\% surestime la vision réelle du modèle.
 
-La corrélation monte de 0,511 à 0,691 (tableau~\ref{tab:prior}), ce qui soutient l'hypothèse. Autre indice : devant l'image grise, le modèle préfère déjà la bonne légende dans 81\,\% des cas. Nos pièges sont donc \textbf{en partie devinables sans regarder l'image}, car une phrase modifiée par un programme sonne moins naturelle. Le chiffre de 97\,\% surestime la vision réelle du modèle. La valeur $a = 0{,}75$ est choisie sur les données de test : elle montre une tendance, pas un réglage validé.
-
-\subsection{Où le juge se trompe}
-
+\subsection{Analyse des erreurs}
 \begin{figure}[H]\centering
-\includegraphics[width=.95\linewidth]{exemples_desaccords.png}
-\caption{Plus grands désaccords entre BEiT-3 et les experts. À gauche, deux cas où il est trop généreux ; à droite, deux cas où il est trop sévère.}
+\includegraphics[width=.92\linewidth]{exemples_desaccords.png}
+\caption{Grands désaccords entre BEiT-3 et les experts : à gauche, deux cas où il est trop généreux ; à droite, deux cas où il est trop sévère. Les légendes du jeu de données sont en anglais.}
 \label{fig:err}
 \end{figure}
+Les 20 désaccords les plus forts ont été examinés un par un (\texttt{docs/analyse\_erreurs.md}). Parmi les 10 cas trop généreux, 5 portent sur l'action et 5 sur l'objet, souvent dans un décor qui correspond. Parmi les 10 cas trop sévères, 4 légendes sont justes, 3 le sont en partie, et 3 notes humaines paraissent elles-mêmes discutables. Ces cas extrêmes illustrent des erreurs possibles, sans en mesurer la fréquence.
 
-Les cas extrêmes de la figure~\ref{fig:err} suggèrent deux tendances. Le juge est trop généreux quand le décor ou les objets correspondent mais pas l'action : une petite fille et du bleu suffisent presque. Il est trop sévère quand la légende est vraie mais ne parle pas du sujet principal, comme la foule derrière le skateur. Certaines notes humaines sont aussi discutables : la salle de conférence ne montre pas d'enfants, et la légende a pourtant reçu 3,3.
-
-\subsection{Et pour des images générées ?}
-
+\subsection{Extension aux images générées}
 \begin{figure}[H]\centering
-\includegraphics[width=.76\linewidth]{tifa.pdf}
-\caption{Accord avec les humains sur 800 images générées, recalculé à partir des scores publiés par TIFA. En violet, des VLMs à qui l'on pose des questions tirées du prompt.}
+\includegraphics[width=.7\linewidth]{tifa.pdf}
+\caption{Accord avec les humains sur 800 images générées, recalculé à partir des scores publiés par TIFA. En violet, des VLMs interrogés par des questions tirées de la consigne.}
 \label{fig:tifa}
 \end{figure}
+La hiérarchie change (figure~\ref{fig:tifa}) : le cosinus de CLIP tombe à 0,32, alors que des questions précises atteignent 0,49 à 0,59, pour un accord de 0,72 entre deux annotateurs. Une explication plausible est que ces images respectent presque toutes le thème demandé : le juge doit repérer des détails, ce qu'un cosinus global fait mal.
 
-La hiérarchie change (figure~\ref{fig:tifa}). Le score de CLIP tombe à 0,32, au niveau des métriques de texte. Poser des questions précises au VLM (\og y a-t-il un sapin ? \fg{}) fait mieux : de 0,49 à 0,59. Deux annotateurs s'accordent ici à 0,72. Une explication plausible est que les images générées correspondent presque toutes au thème du prompt : le juge doit alors repérer des détails, ce qu'un cosinus global fait mal. \textbf{Un bon accord sur des photos ne garantit donc pas un bon juge d'images générées.}
-
-\section{Limites}\label{sec:limites}
-
+\section{Discussion}
+\subsection{Limites}\label{sec:limites}
 \begin{itemize}
-\item \textbf{Matériel.} Les mesures viennent d'un CPU à deux cœurs. Les poids de chaque modèle occupent au plus 1,1 Go, loin de la limite de 12 Go, mais ni la VRAM ni la vitesse sur GPU n'ont été mesurées ici.
-\item \textbf{Modèles.} CLIP et BEiT-3 ne répondent pas à des consignes. Le notebook 06 prépare la comparaison avec SmolVLM et bitsandbytes sur GPU ; il n'a pas été exécuté et ne fournit aucun chiffre de ce rapport.
-\item \textbf{Images générées.} Nous réanalysons des scores publiés. Faire passer nos juges sur ces images est prêt (script 07) mais reste à lancer.
-\item \textbf{Données.} Des photos occidentales et des légendes en anglais, avec une majorité de notes à 1. Rien ne permet de conclure pour des scènes marocaines ou des légendes en français ou en arabe.
-\item \textbf{Pièges.} Certaines légendes \og fausses \fg{} restent défendables, et beaucoup se devinent par la langue.
+\item \textbf{Matériel.} Les poids occupent au plus 1,1 Go, loin de la limite de 12 Go, mais ni la mémoire ni la vitesse sur GPU n'ont été mesurées.
+\item \textbf{Modèles.} CLIP et BEiT-3 ne répondent pas à des consignes. La comparaison avec SmolVLM est préparée (notebook 06) mais n'a pas été exécutée ; aucun chiffre de ce rapport n'en provient.
+\item \textbf{Images générées.} Les scores analysés sont ceux publiés, non ceux de nos juges.
+\item \textbf{Données.} Les photos sont décrites en anglais, avec une majorité de notes à 1. Rien ne permet de conclure pour des scènes marocaines ou des légendes en français ou en arabe.
 \end{itemize}
+\subsection{Considérations éthiques}
+Un score automatique paraît objectif alors qu'il reflète des données du web anglophone. BEiT-3 devine le genre et l'âge à partir de l'apparence, parfois à tort. Les photos de Flickr8k montrent des inconnus : le jeu n'est pas redistribué. Ces juges ne devraient pas servir à noter, filtrer ou sélectionner sans relecture humaine.
 
-\section{Réflexion éthique}
+\section{Conclusion et perspectives}
+Un petit VLM juge des légendes de photos presque comme un expert, et mieux que les métriques fondées sur des références. Stocker ses poids en 8 bits ne coûte rien ; en 4 bits, la mémoire est divisée par six à sept pour une perte inférieure à 0,01, à condition d'utiliser des échelles fines. Il faut toutefois vérifier la stabilité des réponses individuelles, et corriger l'effet de la langue avant d'utiliser une probabilité comme note.
 
-Un score automatique paraît objectif alors qu'il reflète des données du web anglophone. BEiT-3 devine le genre et l'âge des personnes à partir de leur apparence, parfois à tort. Les photos de Flickr8k montrent des inconnus : nous ne redistribuons pas le jeu et ne cherchons à identifier personne. Nous déconseillons d'utiliser ces juges sans relecture humaine pour noter, filtrer ou sélectionner. Le dossier \texttt{docs/} détaille ces points et les licences.
+Trois prolongements sont prioritaires : évaluer SmolVLM sur GPU, appliquer nos juges aux images générées de TIFA, et constituer un petit jeu de scènes marocaines décrites en français et en arabe.
 
-\section{Conclusion}
-
-Un petit VLM juge des légendes de photos presque comme un expert, et mieux que les métriques fondées sur des références. Stocker ses poids en 8 bits ne coûte rien ; en 4 bits, on divise la mémoire par six à sept pour une perte inférieure à 0,01, à condition d'utiliser des échelles fines. Trois précautions s'imposent : vérifier la stabilité des réponses individuelles, retirer l'effet de la langue lorsqu'on utilise une probabilité comme score, et ne pas transposer ces résultats aux images générées sans nouvelles mesures.
-
-\textbf{Reproduire.} \texttt{python data/download.py}, puis les scripts \texttt{01} à \texttt{09}. L'ensemble a demandé environ deux heures sur deux cœurs CPU.
-
-\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
-\bibitem{hodosh2013} M. Hodosh, P. Young, J. Hockenmaier. Framing Image Description as a Ranking Task: Data, Models and Evaluation Metrics. \textit{JAIR} 47, 2013.
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\addcontentsline{toc}{section}{Références}
+\bibitem{papineni2002} K. Papineni, S. Roukos, T. Ward, W.-J. Zhu. BLEU: a Method for Automatic Evaluation of Machine Translation. \textit{ACL}, 2002.
+\bibitem{hodosh2013} M. Hodosh, P. Young, J. Hockenmaier. Framing Image Description as a Ranking Task: Data, Models and Evaluation Metrics. \textit{Journal of Artificial Intelligence Research}, 47, 2013.
+\bibitem{vedantam2015} R. Vedantam, C. L. Zitnick, D. Parikh. CIDEr: Consensus-based Image Description Evaluation. \textit{CVPR}, 2015.
 \bibitem{radford2021} A. Radford et al. Learning Transferable Visual Models From Natural Language Supervision. \textit{ICML}, 2021.
+\bibitem{hessel2021} J. Hessel et al. CLIPScore: A Reference-free Evaluation Metric for Image Captioning. \textit{EMNLP}, 2021. arXiv:2104.08718.
+\bibitem{dettmers2022} T. Dettmers, M. Lewis, Y. Belkada, L. Zettlemoyer. LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale. \textit{NeurIPS}, 2022.
 \bibitem{cherti2023} M. Cherti et al. Reproducible Scaling Laws for Contrastive Language-Image Learning. \textit{CVPR}, 2023.
 \bibitem{wang2023} W. Wang et al. Image as a Foreign Language: BEiT Pretraining for Vision and Vision-Language Tasks. \textit{CVPR}, 2023. arXiv:2208.10442.
-\bibitem{hessel2021} J. Hessel et al. CLIPScore: A Reference-free Evaluation Metric for Image Captioning. \textit{EMNLP}, 2021. arXiv:2104.08718.
 \bibitem{hu2023} Y. Hu et al. TIFA: Accurate and Interpretable Text-to-Image Faithfulness Evaluation with Question Answering. \textit{ICCV}, 2023.
 \end{thebibliography}
+
+\appendix
+\section{Reproduire les résultats}
+Dépôt : \url{https://github.com/boularhrasseikrame/projet7-vlm-legers}. L'ensemble demande environ deux heures sur deux cœurs CPU.
+\begin{table}[H]\centering\small\sffamily
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Étape} & \textbf{Commande}\\
+\midrule
+Installation & \texttt{pip install -r requirements.txt}\\
+Données et poids & \texttt{python data/download.py} (environ 3,2 Go, empreintes vérifiées)\\
+Expériences & \texttt{python scripts/01\_contrastif.py}, puis \texttt{02}, \texttt{03}, \texttt{05} et \texttt{09}\\
+Tableaux et figures & \texttt{python scripts/04\_evaluation.py}, puis \texttt{08\_figures.py}\\
+Tests & \texttt{python -m pytest -q tests}\\
+Application & \texttt{python demo/app.py}\\
+\bottomrule
+\end{tabularx}
+\caption{Principales commandes, à lancer depuis la racine du dépôt.}
+\end{table}
+
+\section{Figures complémentaires}\label{ann:fig}
+\begin{figure}[H]\centering
+\includegraphics[width=.74\linewidth]{calibration.pdf}
+\caption{Note calibrée du VLM selon la note des experts. La diagonale correspond à un accord parfait ; les notes hautes, rares, sont sous-estimées.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.82\linewidth]{memoire_temps.pdf}
+\caption{Mémoire des poids et temps médian par image (image et texte, ou génération d'une légende).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{exemples_legendes.png}
+\caption{Légendes générées : deux images où les trois précisions s'accordent, puis deux où la version 4 bits diffère. Les modèles écrivent en anglais.}
+\end{figure}
 \end{document}
