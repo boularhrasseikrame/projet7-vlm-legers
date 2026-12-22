@@ -82,4 +82,8 @@ Les résultats ont été mesurés sur un **CPU à 2 cœurs**. Le même code util
 - Lancer SmolVLM 256M et 500M avec bitsandbytes sur GPU (notebook 06). La logique du code a été testée avec un modèle factice, pas avec les vrais poids.
 - Faire noter à nos juges les 800 images générées de TIFA (script 07).
 
+## Utilisation de l'IA
+
+Le code, les expériences et la première version des documents ont été réalisés avec l'aide de Claude (Anthropic). L'équipe a choisi le sujet et testé l'application.
+
 Code sous licence MIT. Données et poids : voir [docs/licences.md](docs/licences.md).
