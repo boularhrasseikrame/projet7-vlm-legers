@@ -29,7 +29,7 @@ Encadrant : Mohammed El Hassouni
 - **La quantification ne fait pas gagner de temps ici** : une légende prend 1,5 s en FP32 et 3,3 s en 4 bits sur 2 cœurs CPU.
 - **La probabilité d'une légende est un mauvais score brut** (0,511), sauf si l'on retire ce que le modèle pense de la phrase seule (0,691).
 
-Détails : [rapport](report/rapport.pdf) · [tableaux](results/tables) · [figures](results/figures)
+Détails : [rapport](report/rapport.pdf) · [diapositives](report/soutenance.pdf) · [tableaux](results/tables) · [figures](results/figures)
 
 ## Installation
 
@@ -70,7 +70,7 @@ Environ deux heures sur 2 cœurs CPU. Les scripts 01 et 02 reprennent après une
 | `data/` | Script de téléchargement et fiche des données |
 | `results/` | Tableaux, figures, exemples |
 | `demo/` | Application Gradio et vidéo sous-titrée de 77 s |
-| `report/` | Rapport de 8 pages (PDF et LaTeX) |
+| `report/` | Rapport de 8 pages (PDF et LaTeX), diapositives et texte de la soutenance |
 | `docs/` | Licences, fiche du modèle, éthique, plan de travail |
 
 ## Matériel
