@@ -9,6 +9,7 @@
 | Flickr8k | Université de l'Illinois ; photos des utilisateurs de Flickr | Recherche et enseignement non commerciaux | Téléchargé ; quelques vignettes dans les figures |
 | Annotations TIFA v1.0 | Yushi Hu et al. | Apache 2.0 | Fichier JSON redistribué dans `data/` |
 | pycocoevalcap | Salaniz, d'après COCO caption | BSD | Dépendance |
+| Logos EMSI et Honoris United Universities | Leurs propriétaires | Marques protégées, non couvertes par la licence MIT | Page de garde et diapositive de titre (`report/logos/`) |
 | SmolVLM (extension) | Hugging Face | Apache 2.0 | Non utilisé dans les résultats |
 
 À vérifier avant toute utilisation commerciale : les images de Flickr8k l'interdisent, et les jeux COCO et LAION utilisés pour entraîner les modèles contiennent des images aux droits variés.

@@ -11,7 +11,7 @@
 \definecolor{nuit}{HTML}{14213D}\definecolor{bleu}{HTML}{1757AC}\definecolor{gris}{HTML}{5B6679}
 \usepackage[colorlinks,linkcolor=nuit,urlcolor=bleu,citecolor=bleu]{hyperref}
 \hypersetup{pdftitle={Un petit modèle vision-langage peut-il juger une image comme un humain ?},pdfauthor={Ikrame Boularhrasse, Kenza El Baz, Adnane Halimi}}
-\graphicspath{{results/figures/}{../results/figures/}}
+\graphicspath{{results/figures/}{../results/figures/}{report/logos/}{logos/}}
 \captionsetup{font={small,sf},labelfont={bf,color=bleu},skip=5pt}
 \frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
 \setlist{nosep,leftmargin=*,topsep=2pt}
@@ -32,9 +32,10 @@
 %% ------------------------------------------------------------------ page de garde
 \begin{titlepage}
 \newgeometry{margin=2.6cm}\sffamily
-{\color{gris}\large Projet étudiant · Intelligence artificielle générative visuelle\par}
+\includegraphics[height=1.75cm]{logo_emsi.png}\hfill\includegraphics[height=1.75cm]{logo_honoris.png}\par
+\vspace{16pt}{\color{gris}\large École Marocaine des Sciences de l'Ingénieur (EMSI)\par\vspace{2pt}\normalsize Projet étudiant · Intelligence artificielle générative visuelle\par}
 \vspace{5pt}{\color{bleu}\rule{\linewidth}{2pt}\par}
-\vspace{3.6cm}
+\vspace{2.6cm}
 {\color{bleu}\Large\bfseries Projet 7\par}\vspace{12pt}
 {\raggedright\hyphenpenalty=10000\color{nuit}\fontsize{26}{33}\selectfont\bfseries Un petit modèle vision-langage\\ \mbox{peut-il} juger une image\\ comme un humain ?\par}
 \vspace{16pt}
